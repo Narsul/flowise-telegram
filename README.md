@@ -1,15 +1,25 @@
 # Flowise Telegram Bot
 
-A Telegram bot that integrates with Flowise AI to provide conversational AI capabilities. This bot allows users to interact with your Flowise chatflows directly through Telegram.
+A Telegram bot that integrates with Flowise AI to provide conversational AI capabilities, plus a dedicated cheap flights monitoring bot. This bot allows users to interact with your Flowise chatflows directly through Telegram and monitor cheap flights from Ryanair and Wizz Air.
 
 ## Features
 
+### Flowise Integration
 - Seamless integration with Flowise AI
 - Easy-to-use Telegram interface
 - Support for custom chatflows
-- Environment-based configuration
-- Docker support for easy deployment
 - Conversational memory support
+
+### Cheap Flights Bot
+- 🔍 Monitor multiple flight routes simultaneously
+- 🚀 Support for Ryanair and Wizz Air
+- 💰 Set maximum price alerts
+- 📅 Support for one-way and round-trip flights
+- 🔔 Automatic Telegram notifications
+- 📊 History of found flights
+- 🗓️ Checks every 15 minutes
+
+See [FLIGHTS_GUIDE.md](FLIGHTS_GUIDE.md) for detailed flights bot documentation.
 
 ## Prerequisites
 
@@ -21,9 +31,12 @@ A Telegram bot that integrates with Flowise AI to provide conversational AI capa
 
 ## Dependencies
 
-- python-telegram-bot (>=21.10,<22.0)
-- flowise (>=1.0.4,<2.0.0)
-- python-dotenv (>=1.0.1,<2.0.0)
+- python-telegram-bot (>=21.10,<22.0) - Telegram bot framework
+- flowise (>=1.0.4,<2.0.0) - Flowise AI integration (optional)
+- python-dotenv (>=1.0.1,<2.0.0) - Environment variables management
+- aiohttp (>=3.9.0,<4.0.0) - Async HTTP client for flight API calls
+- sqlalchemy (>=2.0,<3.0) - Database ORM
+- pydantic (>=2.0,<3.0) - Data validation
 
 ## Installation
 
@@ -41,19 +54,21 @@ poetry install
 3. Create a `.env` file in the root directory with the following variables:
 ```env
 TELEGRAM_API_KEY=your_telegram_bot_token
-FLOWISE_API_KEY=your_flowise_api_key
-FLOWISE_API_URL=your_flowise_url
-FLOWISE_CHATFLOW_ID=your_chatflow_id
+FLOWISE_API_KEY=your_flowise_api_key (optional)
+FLOWISE_API_URL=your_flowise_url (optional)
+FLOWISE_CHATFLOW_ID=your_chatflow_id (optional)
+DATABASE_URL=sqlite:///flights.db (optional)
 ```
 
 ## Configuration
 
 ### Environment Variables
 
-- `TELEGRAM_API_KEY`: Your Telegram bot token from BotFather
-- `FLOWISE_API_KEY`: API key from your Flowise instance
-- `FLOWISE_API_URL`: URL of your Flowise instance (e.g., http://localhost:3000)
-- `FLOWISE_CHATFLOW_ID`: ID of the chatflow you want to use (found in the Flowise dashboard URL when editing a flow)
+- `TELEGRAM_API_KEY`: Your Telegram bot token from BotFather (required)
+- `FLOWISE_API_KEY`: API key from your Flowise instance (optional)
+- `FLOWISE_API_URL`: URL of your Flowise instance, e.g., http://localhost:3000 (optional)
+- `FLOWISE_CHATFLOW_ID`: ID of the chatflow you want to use (found in the Flowise dashboard URL when editing a flow) (optional)
+- `DATABASE_URL`: Database connection URL for flight monitoring (defaults to SQLite: `sqlite:///flights.db`)
 
 ### Docker Configuration
 
@@ -142,16 +157,35 @@ python main.py
 ```
 
 2. Start a conversation with your bot on Telegram
-3. Send a message to test the integration
+3. Use `/start` to see available options
+
+### Flowise Chatflow
+
+Send a message to test the Flowise integration (if configured).
+
+### Cheap Flights Monitoring
+
+1. Tap "➕ Создать поиск" to create a new flight search
+2. Follow the interactive steps to configure your search
+3. The bot will automatically monitor and send notifications for cheap flights
+
+For detailed flights bot guide, see [FLIGHTS_GUIDE.md](FLIGHTS_GUIDE.md)
 
 ## Project Structure
 
 ```
 flowise-telegram/
-├── main.py              # Main bot implementation
+├── main.py              # Main bot implementation with Flowise + Flights monitoring
+├── models.py            # SQLAlchemy database models
+├── flight_monitor.py    # Flight monitoring and API integration
 ├── docker-compose.yml   # Docker configuration
 ├── .env                # Environment configuration
+├── .env.example        # Environment variables template
+├── pyproject.toml      # Python dependencies
 ├── README.md           # Project documentation
+├── FLIGHTS_GUIDE.md    # Detailed flights bot guide
+├── Dockerfile          # Docker image definition
+├── Makefile           # Build targets
 └── .gitignore         # Git ignore rules
 ```
 
@@ -199,6 +233,12 @@ python main.py
    - Verify the Conversation Memory node is properly connected
    - Check memory configuration in the Agent node
    - Test the chatflow in Flowise UI to verify memory retention
+
+5. **Flights Bot Issues**
+   - **No flights found**: Increase maximum price or check airport codes
+   - **API connection errors**: Check internet connection, APIs may be temporarily unavailable
+   - **No notifications**: Verify Telegram chat is active and bot token is correct
+   - **Database errors**: Check database permissions and connection URL
 
 ### Logs
 
